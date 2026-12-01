@@ -1,0 +1,22 @@
+{
+  "experiment": "Warm-start direct-DEM L-BFGS-B refinement",
+  "category": "heterogeneous (8 parameters, four families)",
+  "objective": "minimize log10(KE ratio) of the validated Numba DEM",
+  "reference": "fast_dem.linear_max_ke() (same as fast_dem.main_disorder_v2)",
+  "start_sampling": "saved best design (warm start, NOT independent)",
+  "resume_best_path": "C:\\Users\\a7maa\\Downloads\\DSC 180A\\DEM-Impact-Chain\\fast\\multistart_results\\starts_8_budget_500_20261116_073033\\best_design.json",
+  "starts": 1,
+  "seed": 2026,
+  "per_start_budget": 1000,
+  "finite_difference_absolute_step": 0.003,
+  "maxiter": 120,
+  "rtol": 1e-12,
+  "atol": 1e-12,
+  "requested_numba_threads": 1,
+  "total_dem_evaluations": 828,
+  "wall_seconds_excluding_warmup": 5.058,
+  "best_ke_ratio": 0.008451525251717962,
+  "best_ke_percent": 0.8451525251717962,
+  "best_start": 1,
+  "note": "This does not prove a global minimum. Fair comparison to GP requires a matched DEM evaluation budget and re-evaluation with the same DEM solver."
+}

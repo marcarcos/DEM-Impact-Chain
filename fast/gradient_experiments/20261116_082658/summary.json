@@ -1,0 +1,17 @@
+{
+  "algorithm": "direct DEM L-BFGS-B; numeric finite-difference gradients",
+  "design": "heterogeneous; 8 variables; 4 spring families",
+  "starts": 8,
+  "seed": 2026,
+  "budget_per_start": 500,
+  "maxiter": 40,
+  "fd_step": 0.003,
+  "rtol": 1e-12,
+  "atol": 1e-12,
+  "numba_threads": 1,
+  "total_dem_evaluations": 3175,
+  "elapsed_seconds_excluding_warmup": 22.388,
+  "best_start": 4,
+  "best_ke_ratio": 0.008483732080216664,
+  "best_ke_percent": 0.8483732080216664
+}

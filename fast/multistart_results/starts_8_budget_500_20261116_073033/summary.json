@@ -1,0 +1,21 @@
+{
+  "experiment": "Independent direct-DEM multi-start L-BFGS-B baseline",
+  "category": "heterogeneous (8 parameters, four families)",
+  "objective": "minimize log10(KE ratio) of the validated Numba DEM",
+  "reference": "fast_dem.linear_max_ke() (same as fast_dem.main_disorder_v2)",
+  "start_sampling": "scrambled Sobol; no GP warm starts or previously optimized designs",
+  "starts": 8,
+  "seed": 2026,
+  "per_start_budget": 500,
+  "finite_difference_absolute_step": 0.003,
+  "maxiter": 40,
+  "rtol": 1e-12,
+  "atol": 1e-12,
+  "requested_numba_threads": 1,
+  "total_dem_evaluations": 3175,
+  "wall_seconds_excluding_warmup": 20.297,
+  "best_ke_ratio": 0.008483732080216664,
+  "best_ke_percent": 0.8483732080216664,
+  "best_start": 4,
+  "note": "This does not prove a global minimum. Fair comparison to GP requires a matched DEM evaluation budget and re-evaluation with the same DEM solver."
+}
