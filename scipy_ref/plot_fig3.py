@@ -90,10 +90,11 @@ def main():
     ap.add_argument("--fft-of", choices=["ke", "velocity"], default="ke",
                     help="field transformed in row d (paper caption: ke; velocity shows the linear dispersion)")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--no-fft", action="store_true", help="render only rows a-c for the Q1 report")
     a = ap.parse_args()
     tmax = a.tmax if a.tmax is not None else (4.0 if a.mass == 1.0 else 6.0)
     out = a.out or ("fig3.png" if a.mass == 1.0 else "fig4.png")
-    with_fft = a.mass == 1.0          # the paper shows row d in Fig. 3 only
+    with_fft = a.mass == 1.0 and not a.no_fft  # preserve default; report uses rows a-c
 
     m_imp, v_imp = 0.01 * 10 * a.mass, 0.25
     nrows = 4 if with_fft else 3

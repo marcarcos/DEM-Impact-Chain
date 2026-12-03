@@ -111,3 +111,64 @@ the same optimum. The notebook does not execute native MATLAB validation; see
 ## AI Usage Statement
 
 We used AI tools to assist with code documentation and optimization. AI was used to improve and optimize code based on our own implementations.
+
+## Q1 reproduction workflow
+
+Run these commands from the repository root on Python 3.12. The simulator is CPU-based; native MATLAB is not required to check the included MATLAB reference CSVs. Use the same interpreter for installation and execution.
+
+```bash
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+Alternatively, from the repository root, `conda env create -f environment.yml` followed by `conda activate dem-q1` creates the candidate environment. These package pins are from the earlier Q1 local simulation-validation environment, not the original machine used for the final experiments. Verify them before claiming an exact reproduction. BLAS, platform and optimizer differences can affect numerical results and timings; the archived experiment logs are the reference for the submitted numbers.
+
+### Quick checks and figures from the archived experiments
+
+```bash
+python -m unittest discover -s tests -v
+python run.py test
+python run.py figures
+```
+
+The first command tests the build driver; the second executes the actual DEM validation against MATLAB and published values (two known coefficient-rounding cases are skipped by the original validation script). The third regenerates report Figures 3 and 5 from the saved experiment summaries/grid and copies the archived inverse-design curve for Figure 4. It does not rerun the expensive optimizations.
+
+### Reproduction targets
+
+| Target | Purpose |
+|---|---|
+| `python run.py test` | Validate the fast solver against the included reference fixtures (report Table 2). |
+| `python run.py data --mode full` | Generate the 360,000-design dataset with seed 0. |
+| `python run.py optimize --mode full` | Run the 900 SLSQP starts, nine GP-BO runs and 300×300 homogeneous grid. |
+| `python run.py analyze` | Recompute statistical summaries and inverse-design comparison from saved primary outputs. |
+| `python run.py analyze --mode full` | Generate robustness samples from newly computed designs, then recompute statistics and the optimizer comparison. Requires data and optimize in full mode. |
+| `python run.py replicate` | Regenerate sensitivity, noise, distribution and space-time figures using the archived dataset and OAT CSV. |
+| `python run.py replicate --mode full` | Also recompute the OAT sweep using the SciPy reference. Requires full dataset. |
+| `python run.py figures` | Generate report plots from saved experiment summaries; add --mode full to use newly generated results. |
+| `python run.py benchmark` | Time the SciPy/Numba solvers on the current machine (not expected to match historical timings). |
+| `python run.py all` | Archive-based validation, analysis, replication and figure generation. |
+| `python run.py all --mode full` | End-to-end fresh Python reproduction (expensive). |
+| `python run.py clean` | Remove only the generated archive-mode workspace; use --mode full for the full workspace. |
+
+Preview the commands before running them with `python run.py all --mode full --dry-run`.
+
+All generated outputs are isolated in `build/q1/archive/` or `build/q1/full/`. This includes a copy of the relevant source folders, result files and report figures; the checked-in dataset, experiments/results/ and report/figures/ are not overwritten by the build. The full workspace starts without the archived dataset, optimization results, OAT CSV and report figures, but retains MATLAB reference fixtures. Clean the appropriate workspace before rerunning from scratch or after changing source code/configuration. Do not edit generated copies as a substitute for editing repository source. The test target runs directly on the original reference fixtures.
+
+### Report-to-code mapping
+
+| Report output | Source script |
+|---|---|
+| Table 2: numerical validation | fast/check_simulation.py |
+| Dataset (Table 1 and Fig. 8) | fast/generate_dataset.py, report/make_figures.py |
+| Figures 1 and 6: space-time fields | scipy_ref/plot_fig3.py --no-fft and --mass 1.01 |
+| Figures 2 and 7: impact/noise/OAT sensitivity | report/make_figures.py, scipy_ref/sim_data.py |
+| Table 4 and Figure 3: robustness | experiments/fig1d_optimized.py, fast/good.py, experiments/fig1d_stats.py, experiments/report_figures.py |
+| Table 5 and Figure 4: inverse-design comparison | experiments/gp_bo.py, experiments/fig1d_optimized.py, experiments/compare_inverse_design.py |
+| Figure 5: homogeneous landscape | experiments/homo_grid.py, experiments/report_figures.py |
+
+The full run uses the budgets in config/reproduction.json, including 300 SLSQP starts per category and GP seeds 2026–2028; unchanged script defaults control the remaining scientific settings. Adjust only worker/thread counts if necessary to fit your allocation. Changing scientific budgets is an exploratory run, not a reproduction of the report. The full run is computationally expensive (over a million simulator calls in the SLSQP comparison alone); the archive route is recommended for inspecting the submitted results. Archive and full runs are separate; use clean to restart a run without mixing partial results. For a one-core machine set both workers and numba_threads to 1. Reproduction of the historical GNU Octave benchmark and PDF compilation requires separate Octave/LaTeX installations; neither is part of all. The MATLAB fixtures are supplied rather than regenerated by the Python driver. Appendix A of report/final_report.tex describes the individual experiments. The report's LaTeX style dependency must be supplied separately if it is missing from the repository.
+
+AI assistance was used to draft the reproduction driver, documentation and tests; scientific algorithms and archived experiment results are unchanged. Full scientific reproduction in the candidate environment is not yet verified.

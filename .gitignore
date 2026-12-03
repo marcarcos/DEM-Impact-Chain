@@ -21,3 +21,8 @@ __pycache__/
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+
+# Local reproduction environment and generated workspaces
+.venv/
+.pytest_cache/
+/build/

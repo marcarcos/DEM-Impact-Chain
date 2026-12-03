@@ -1,0 +1,11 @@
+{
+  "dataset_rows": 360000,
+  "dataset_seed": 0,
+  "slsqp_starts": 300,
+  "slsqp_seed0": 0,
+  "gp_seeds": [2026, 2027, 2028],
+  "grid_size": 300,
+  "workers": 2,
+  "numba_threads": 2,
+  "blas_threads": 1
+}

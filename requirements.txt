@@ -1,0 +1,10 @@
+# Candidate Python 3.12 environment from the earlier local Q1 validation.
+# Full final-report experiments must still be verified against these versions.
+numpy==2.5.5
+scipy==1.18.1
+numba==0.68.1
+matplotlib==3.11.2
+scikit-learn==1.9.1
+pandas==3.1.2
+joblib==1.6.0
+threadpoolctl==3.8.0
