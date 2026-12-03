@@ -1,0 +1,6 @@
+homo         n= 80 median 0.1097 95% CI [0.1048, 0.1121]  paper 0.105  P(<0.03) 0.0%
+hetero       n=161 median 0.0495 95% CI [0.0463, 0.0540]  paper 0.067  P(<0.03) 8.7%
+hetero_excl  n=137 median 0.0502 95% CI [0.0480, 0.0530]  paper 0.05  P(<0.03) 10.2%
+Mann-Whitney homo vs hetero: p = 6.4e-32
+Mann-Whitney homo vs hetero_excl: p = 4.6e-32
+Mann-Whitney hetero vs hetero_excl: p = 0.54

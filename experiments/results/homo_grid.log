@@ -1,0 +1,8 @@
+grid 300x300 = 90000 sims, NaN 0, best cell 0.00994 at c2=-97.400 c3=2120.79
+fraction of grid with KE <= 0.03: 0.0086; <= 0.0117: 0.00011
+  polished 0.01075 -> 0.009607  c2=-97.6378 c3=2129.433 r=c2^2/c3=4.477 admissible=True
+  polished 0.00994 -> 0.009607  c2=-97.6378 c3=2129.433 r=c2^2/c3=4.477 admissible=True
+  polished 0.01158 -> 0.009607  c2=-97.6378 c3=2129.433 r=c2^2/c3=4.477 admissible=True
+  polished 0.01156 -> 0.009607  c2=-97.6378 c3=2129.433 r=c2^2/c3=4.477 admissible=True
+  polished 0.01161 -> 0.009989  c2=-97.0833 c3=2109.757 r=c2^2/c3=4.467 admissible=True
+saved -> experiments/results/homo_grid.json
