@@ -31,6 +31,20 @@ F.main_disorder_v2(c2_batch, c3_batch)            # (B, 4) arrays -> (B,) ratios
 F.main_disorder_v2(c2, c3, m_imp=1.01 * F.M_IMPACTOR, v_imp=0.25)  # other impact condition
 ```
 
+## All-model inverse design notebook
+
+[DEM_All_Models.ipynb](DEM_All_Models.ipynb) compares GP, RBF, MLP, and CNN
+surrogate searches with random, Sobol, evolutionary, and direct optimization
+baselines using a shared DEM model.
+
+```bash
+pip install numpy pandas matplotlib torch numba scipy scikit-learn threadpoolctl
+```
+
+Run the cells from top to bottom in Colab or Jupyter. The default `PROFILE = 'quick'`
+uses smaller budgets; set it to `'full'` for larger experiments. Results and plots
+are saved in `dem_all_results/`.
+
 ## DEM and Gaussian process notebook
 
 [Spring_GP_Colab.ipynb](Spring_GP_Colab.ipynb) provides a self-contained Python
@@ -86,6 +100,7 @@ the same optimum. The notebook does not execute native MATLAB validation; see
 
 | Path | What it is |
 |---|---|
+| `DEM_All_Models.ipynb` | Unified DEM inverse design comparisons across surrogate models and optimizer baselines, with independent SciPy verification. |
 | `Spring_GP_Colab.ipynb` | Self-contained Colab/Jupyter DEM and GP optimization workflow; run modes, sensitivity analysis, candidate verification, and exports. |
 | `matlab/` | Original MATLAB model (reference; not modified). `main_disorder.m` example, `main_disorder_fn.m` function form, `impact_equation_of_motion_hetero.m` EOM, `run_validation.m` / `rhs_check.m` produce the stored `matlab_results.csv` / `rhs_matlab.csv`. `plot_matrices.m` plots the space-time velocity matrices after `main_disorder.m`. |
 | `scipy_ref/` | Line-by-line scipy port of the MATLAB code (slow, ~6 s/design). Used to arbitrate between MATLAB and the fast code. `sim_data.py` is an exploratory one-at-a-time sensitivity sweep. `plot_matrices.py` plots the space-time velocity / displacement / KE matrices of `main_disorder.m`; `plot_fig3.py` reproduces paper Fig. 3 (a–d) and, with `--mass 1.01`, Fig. 4. |
@@ -124,7 +139,7 @@ python -m pip install -r requirements.txt
 python -m pip check
 ```
 
-Alternatively, from the repository root, `conda env create -f environment.yml` followed by `conda activate dem-q1` creates the candidate environment. These package pins are from the earlier Q1 local simulation-validation environment, not the original machine used for the final experiments. Verify them before claiming an exact reproduction. BLAS, platform and optimizer differences can affect numerical results and timings; the archived experiment logs are the reference for the submitted numbers.
+Alternatively, from the repository root, `conda env create -f environment.yml` followed by `conda activate dem-q1` creates the candidate environment. The pinned core packages were checked for compatible import and dependency constraints in a Python 3.13 environment; the Python 3.12 clean installation and numerical reproduction still need verification. They are not claimed to be the original experiment machine's exact environment. BLAS, platform and optimizer differences can affect numerical results and timings; the archived experiment logs are the reference for the submitted numbers.
 
 ### Quick checks and figures from the archived experiments
 
@@ -143,19 +158,20 @@ The first command tests the build driver; the second executes the actual DEM val
 | `python run.py test` | Validate the fast solver against the included reference fixtures (report Table 2). |
 | `python run.py data --mode full` | Generate the 360,000-design dataset with seed 0. |
 | `python run.py optimize --mode full` | Run the 900 SLSQP starts, nine GP-BO runs and 300×300 homogeneous grid. |
-| `python run.py analyze` | Recompute statistical summaries and inverse-design comparison from saved primary outputs. |
+| `python run.py analyze` | Recompute the robustness ensembles, statistical summaries and inverse-design comparison from saved primary outputs. |
 | `python run.py analyze --mode full` | Generate robustness samples from newly computed designs, then recompute statistics and the optimizer comparison. Requires data and optimize in full mode. |
 | `python run.py replicate` | Regenerate sensitivity, noise, distribution and space-time figures using the archived dataset and OAT CSV. |
 | `python run.py replicate --mode full` | Also recompute the OAT sweep using the SciPy reference. Requires full dataset. |
 | `python run.py figures` | Generate report plots from saved experiment summaries; add --mode full to use newly generated results. |
+| `python run.py extended` | Reproduce the revised report's two-bin checks, bistability split and Table 6 archived-design validation (available after the report updates are merged). Add `--mode full` for new base optimization results. |
 | `python run.py benchmark` | Time the SciPy/Numba solvers on the current machine (not expected to match historical timings). |
-| `python run.py all` | Archive-based validation, analysis, replication and figure generation. |
+| `python run.py all` | Archive-based validation, robustness/optimizer analysis, revised report checks when available, replication and figure generation. |
 | `python run.py all --mode full` | End-to-end fresh Python reproduction (expensive). |
 | `python run.py clean` | Remove only the generated archive-mode workspace; use --mode full for the full workspace. |
 
 Preview the commands before running them with `python run.py all --mode full --dry-run`.
 
-All generated outputs are isolated in `build/q1/archive/` or `build/q1/full/`. This includes a copy of the relevant source folders, result files and report figures; the checked-in dataset, experiments/results/ and report/figures/ are not overwritten by the build. The full workspace starts without the archived dataset, optimization results, OAT CSV and report figures, but retains MATLAB reference fixtures. Clean the appropriate workspace before rerunning from scratch or after changing source code/configuration. Do not edit generated copies as a substitute for editing repository source. The test target runs directly on the original reference fixtures.
+All generated outputs are isolated in `build/q1/archive/` or `build/q1/full/`. This includes a copy of the relevant source folders, result files and report figures; the checked-in dataset, experiments/results/ and report/figures/ are not overwritten by the build. The full workspace starts without the archived dataset, optimization results, OAT CSV and report figures, but retains MATLAB reference fixtures. Clean the appropriate workspace before rerunning from scratch or after changing source code/configuration. The workspace checks its source-file fingerprint and Python package versions before reuse; do not run multiple builds or clean concurrently in the same mode. Do not edit generated copies as a substitute for editing repository source. The test target runs directly on the original reference fixtures.
 
 ### Report-to-code mapping
 
@@ -169,6 +185,10 @@ All generated outputs are isolated in `build/q1/archive/` or `build/q1/full/`. T
 | Table 5 and Figure 4: inverse-design comparison | experiments/gp_bo.py, experiments/fig1d_optimized.py, experiments/compare_inverse_design.py |
 | Figure 5: homogeneous landscape | experiments/homo_grid.py, experiments/report_figures.py |
 
-The full run uses the budgets in config/reproduction.json, including 300 SLSQP starts per category and GP seeds 2026–2028; unchanged script defaults control the remaining scientific settings. Adjust only worker/thread counts if necessary to fit your allocation. Changing scientific budgets is an exploratory run, not a reproduction of the report. The full run is computationally expensive (over a million simulator calls in the SLSQP comparison alone); the archive route is recommended for inspecting the submitted results. Archive and full runs are separate; use clean to restart a run without mixing partial results. For a one-core machine set both workers and numba_threads to 1. Reproduction of the historical GNU Octave benchmark and PDF compilation requires separate Octave/LaTeX installations; neither is part of all. The MATLAB fixtures are supplied rather than regenerated by the Python driver. Appendix A of report/final_report.tex describes the individual experiments. The report's LaTeX style dependency must be supplied separately if it is missing from the repository.
+The full run uses the budgets in config/reproduction.json, including 300 SLSQP starts per category, the GP budgets/seeds and the Monte Carlo robustness settings. The revised report's two-bin checks use the same 200/72-design limits as the saved results. Adjust only worker/thread counts if necessary to fit your allocation. Changing scientific budgets is an exploratory run, not a reproduction of the report. The full run is computationally expensive (over a million simulator calls in the SLSQP comparison alone); the archive route is recommended for inspecting the submitted results. Archive and full runs are separate; use clean to restart a run without mixing partial results. For a one-core machine set both workers and numba_threads to 1. Reproduction of the historical GNU Octave benchmark and PDF compilation requires separate Octave/LaTeX installations; neither is part of all. The MATLAB fixtures are supplied rather than regenerated by the Python driver. Appendix A of report/final_report.tex describes the individual experiments. To rerun the Python timing benchmark separately, use `python run.py benchmark` (add `--mode full` for the fresh workspace). The driver verifies that every image referenced by the report exists after `all`. The report's LaTeX style dependency (`report/style/dsc180reportstyle.sty`) must be supplied from the official DSC 180 Overleaf template if it is missing; then run `latexmk -pdf final_report.tex` from the generated workspace's `report/` directory. The code workflow itself does not need LaTeX.
 
 AI assistance was used to draft the reproduction driver, documentation and tests; scientific algorithms and archived experiment results are unchanged. Full scientific reproduction in the candidate environment is not yet verified.
+
+### Additional model notebook and revised report
+
+The core reproduction environment does not install PyTorch or a notebook server. For fresh notebook experiments, install the optional dependencies with `python -m pip install -r requirements-notebooks.txt`, then select that Python kernel in VS Code/Jupyter. On a CPU-only Linux or Windows machine, the official PyTorch CPU wheel may be installed first using `python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu`. The notebooks are supplementary experiments; the report verifies the historical design coefficients from `DEM_All_Models.ipynb` using the independent solvers, rather than claiming a fresh notebook search recreates the exact historical trajectories. The notebook's `quick` and `full` profiles use different experiment budgets. The revised report's verification scripts run automatically in `all` once they are present; the explicit `extended` target fails with instructions if they are absent. The revised report checks do not require PyTorch because they read the archived coefficients without running the notebook. `run.py figures` alone regenerates Figures 3 and 5 from saved summaries and copies Figure 4; `replicate` regenerates the remaining report plots. Use `all` to run both stages.

@@ -26,3 +26,5 @@ __pycache__/
 .venv/
 .pytest_cache/
 /build/
+/dem_all_results/
+/Week6_DEM_GP/
