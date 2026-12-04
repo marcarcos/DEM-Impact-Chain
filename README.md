@@ -31,6 +31,20 @@ F.main_disorder_v2(c2_batch, c3_batch)            # (B, 4) arrays -> (B,) ratios
 F.main_disorder_v2(c2, c3, m_imp=1.01 * F.M_IMPACTOR, v_imp=0.25)  # other impact condition
 ```
 
+## All-model inverse design notebook
+
+[DEM_All_Models.ipynb](DEM_All_Models.ipynb) compares GP, RBF, MLP, and CNN
+surrogate searches with random, Sobol, evolutionary, and direct optimization
+baselines using a shared DEM model.
+
+```bash
+pip install numpy pandas matplotlib torch numba scipy scikit-learn threadpoolctl
+```
+
+Run the cells from top to bottom in Colab or Jupyter. The default `PROFILE = 'quick'`
+uses smaller budgets; set it to `'full'` for larger experiments. Results and plots
+are saved in `dem_all_results/`.
+
 ## DEM and Gaussian process notebook
 
 [Spring_GP_Colab.ipynb](Spring_GP_Colab.ipynb) provides a self-contained Python
@@ -86,6 +100,7 @@ the same optimum. The notebook does not execute native MATLAB validation; see
 
 | Path | What it is |
 |---|---|
+| `DEM_All_Models.ipynb` | Unified DEM inverse design comparisons across surrogate models and optimizer baselines, with independent SciPy verification. |
 | `Spring_GP_Colab.ipynb` | Self-contained Colab/Jupyter DEM and GP optimization workflow; run modes, sensitivity analysis, candidate verification, and exports. |
 | `matlab/` | Original MATLAB model (reference; not modified). `main_disorder.m` example, `main_disorder_fn.m` function form, `impact_equation_of_motion_hetero.m` EOM, `run_validation.m` / `rhs_check.m` produce the stored `matlab_results.csv` / `rhs_matlab.csv`. `plot_matrices.m` plots the space-time velocity matrices after `main_disorder.m`. |
 | `scipy_ref/` | Line-by-line scipy port of the MATLAB code (slow, ~6 s/design). Used to arbitrate between MATLAB and the fast code. `sim_data.py` is an exploratory one-at-a-time sensitivity sweep. `plot_matrices.py` plots the space-time velocity / displacement / KE matrices of `main_disorder.m`; `plot_fig3.py` reproduces paper Fig. 3 (a–d) and, with `--mass 1.01`, Fig. 4. |
