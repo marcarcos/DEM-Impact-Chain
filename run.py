@@ -42,6 +42,8 @@ def load_config():
     seeds = cfg.get('gp_seeds')
     if not isinstance(seeds, list) or not seeds or any(type(s) is not int or s < 0 for s in seeds) or len(set(seeds)) != len(seeds):
         raise ValueError('gp_seeds must be a nonempty list of distinct nonnegative integers')
+    if cfg['gp_n_init'] & (cfg['gp_n_init'] - 1):
+        raise ValueError('gp_n_init must be a power of two for Sobol sampling')
     if cfg['dataset_rows'] % len(CATEGORIES):
         raise ValueError('dataset_rows must be divisible by three')
     if not 0 <= cfg['robust_lo'] < cfg['robust_hi'] or not 0 < cfg['robust_eps'] <= 1:

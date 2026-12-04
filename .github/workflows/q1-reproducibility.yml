@@ -51,3 +51,43 @@ jobs:
         run: |
           python run.py clean
           git diff --exit-code
+
+  archive-reproduction:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+      MPLBACKEND: Agg
+      NUMBA_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install environment
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+      - name: Execute archive reproduction end to end
+        run: python run.py all
+      - name: Check regenerated report quantities against the archive
+        run: python tests/verify_archive.py
+      - name: Smoke test fresh optimization in isolated full workspace
+        run: |
+          python -c "import run; run.prepare('full', run.load_config())"
+          cd build/q1/full
+          python fast/generate_dataset.py --rows 30 --seed 0 --threads 1 --out fast/dataset.npz
+          python experiments/fig1d_optimized.py optimize --category homo --starts 1 --maxiter 2 --workers 1
+          python experiments/gp_bo.py --category homo --seed 2026 --n-init 32 --rounds1 1 --regions 1 --rounds2 1
+          python -c "import json; s=json.load(open('experiments/results/gp_bo/homo_seed2026_summary.json')); assert s['sims']==95; assert s['n_inadmissible']==0"
+          python experiments/homo_grid.py --n 10
+      - name: Ensure tracked files remain unchanged
+        run: |
+          python run.py clean
+          python run.py clean --mode full
+          git diff --exit-code
