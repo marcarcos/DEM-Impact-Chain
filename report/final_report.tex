@@ -20,9 +20,19 @@
 \usepackage{float}
 \usepackage{url}
 \usepackage[capitalise]{cleveref}
+\crefname{figure}{Figure}{Figures}\Crefname{figure}{Figure}{Figures}
+\crefname{table}{Table}{Tables}\Crefname{table}{Table}{Tables}
+\crefname{section}{Section}{Sections}\Crefname{section}{Section}{Sections}
+\crefname{subsection}{Section}{Sections}\Crefname{subsection}{Section}{Sections}
+\crefname{appendix}{Appendix}{Appendices}\Crefname{appendix}{Appendix}{Appendices}
+\crefname{equation}{Equation}{Equations}\Crefname{equation}{Equation}{Equations}
 
 \captionsetup{font=small,labelfont=bf}
 \newcommand{\KE}{\mathrm{KE}}
+% Figures, tables and sections of the replicated paper are cited as [1, Fig. 1d];
+% this report's own figures are always "Figure N" (cleveref).
+\newcommand{\pfig}[1]{\cite[Fig.~#1]{tamur}}
+\newcommand{\pSI}[1]{\cite[SI #1]{tamur}}
 
 \title{Robust Impact Mitigation with Heterogeneous Nonlinear Metamaterials:\\
        Replicating a Discrete-Element Study and Replacing\\
@@ -32,10 +42,8 @@
   {\tt aageel@ucsd.edu} \\\And
   Marcelo Arcos \\
   {\tt marcos@ucsd.edu} \\\And
-  Khaleel Karim \\
-  {\tt kkarim@ucsd.edu} \\\And
-  Junle Li \\
-  {\tt jul187@ucsd.edu} \\\And
+  Zonglin Zhang \\
+  {\tt zoz002@ucsd.edu} \\\And
   Igor Sfiligoi \\
   {\tt isfiligoi@sdsc.edu} \\\And
   Nicholas Boechler \\
@@ -97,7 +105,9 @@ properties~\cite{strogatz}, and bistable chains can even localize and transmit
 \emph{more} kinetic energy than their linear counterparts~\cite{fancher}. A design that
 is optimal on paper may therefore perform poorly once manufactured.
 
-We study the model of Tamur \emph{et al.}~\cite{tamur}. A chain of $N=20$ unit masses is
+We study the model of Tamur \emph{et al.}~\cite{tamur}.\footnote{Figures, tables and
+equations of Tamur \emph{et al.} are cited with the reference, e.g.\ \pfig{1d}.
+``Figure'' and ``Table'' without a citation refer to this report.} A chain of $N=20$ unit masses is
 joined by springs that are linear in tension and cubic in compression, each with a
 viscous damper in parallel, and fixed to a wall at the far end. In compression the
 spring law of family $I$ is
@@ -122,7 +132,7 @@ bistable).
 \paragraph{The problem as a machine-learning problem.}
 Each evaluation of \cref{eq:ke} is an expensive black box: two long, stiff ODE
 integrations that map 8 inputs to 1 scalar. The landscape is rugged
-(\cref{fig:impact,fig:landscape}) and good designs are rare: fewer than $0.3\%$ of
+(\cref{sec:sensitivity,sec:invres}) and good designs are rare: fewer than $0.3\%$ of
 uniformly random admissible designs reach $\KE\le0.03$. Uncertainty is part of the
 objective, because the question is not only how low $\KE$ can go but how it holds up
 when the coefficients are perturbed. Sample-efficient, uncertainty-aware search is
@@ -131,7 +141,11 @@ therefore a natural replacement for finite-difference gradients.
 \paragraph{Our problem} is twofold: (i) to reproduce, independently, the paper's
 evidence that heterogeneity in the nonlinear constitutive response improves robustness;
 and (ii) to test whether Bayesian optimization with a Gaussian-process (GP) surrogate can
-replace the paper's finite-difference gradient optimizer on this rugged objective.
+replace the paper's finite-difference gradient optimizer on this rugged objective. Our
+sub-group's approach centred on two things: an independently verified, high-throughput
+re-implementation of the authors' simulator, on which every other result rests, and
+surrogate-based inverse design measured against gradient-based and random search at
+equal simulation budgets.
 
 \paragraph{Contributions.}
 \begin{enumerate}\itemsep0pt
@@ -169,14 +183,14 @@ homogeneous designs were bistable~\cite{macnider}.
 Tamur \emph{et al.}~\cite{tamur} optimized the coefficients of \cref{eq:spring} with
 MATLAB's \texttt{fmincon} (finite-difference gradients, random initial designs) and
 integrated the model with \texttt{ode45}~\cite{dormand,shampine}. The best KE ratios
-they report are $0.56\%$ (heterogeneous), $1.17\%$ (homogeneous) and $0.86\%$
+they report are $0.0056$ (heterogeneous), $0.0117$ (homogeneous) and $0.0086$
 (heterogeneous excluding bistability). They then perturbed the coefficients with
 Gaussian noise of level $\epsilon\le5\%$. At $\epsilon=5\%$, the homogeneous design's
 KE ratio worsened $8\times$, the heterogeneous design's $12\times$ (from a lower
 baseline) and the bistability-free design's only $3\times$. Over ensembles of 200
 optimized designs per category, the median perturbed KE ratio was $0.105$, $0.067$ and
 $0.050$, and the fraction of designs still below $0.03$ was 0\%, 0\% and 9\%
-(their Fig.~1d).
+\pfig{1d}.
 
 \paragraph{Machine learning for metamaterial inverse design.}
 Surrogate and inverse models now map structure to properties for spinodoid and truss
@@ -191,12 +205,12 @@ local models around the best points.
 
 \paragraph{Critique of the original methodology.}
 Four aspects of the original work motivate our extensions. First, finite-difference
-gradients on a jagged objective (\cref{fig:impact}) need many random restarts, and the
+gradients on a jagged objective (\cref{sec:sensitivity}) need many random restarts, and the
 paper does not report how many simulations its optima cost. Second, robustness is
 evaluated after optimization but never optimized for. Third, the optimal coefficients
 are printed to two decimals, which is not enough to reproduce the bistable designs
 (\cref{sec:discrepancies}). Fourth, each simulation produces rich space-time fields
-(\cref{fig:fig3}), but only one scalar per simulation is used.
+(\cref{sec:replication}), but only one scalar per simulation is used.
 
 \subsection{Description of the data}
 
@@ -216,16 +230,24 @@ model $\log_{10}\KE$. Across all families, 84.3\% of the sampled springs are mon
 designs (homogeneous, heterogeneous, excl.\ bistability) reach $\KE\le0.03$. All
 $360{,}000$ integrations succeeded.
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figures/dataset_hist.pdf}
+  \caption{Distribution of the KE ratio over the \num{360000}-design dataset, by
+  category. Designs left of the dotted line outperform the linear chain.}
+  \label{fig:data}
+\end{figure}
+
 \paragraph{Perturbation ensembles.}
 For robustness labels, each design $c$ is copied $k$ times as $c(1+\delta)$ with
-$\delta\sim\mathcal N(0,(\epsilon/2)^2)$ (paper Eq.~4), drawn independently for $c_2$
+$\delta\sim\mathcal N(0,(\epsilon/2)^2)$ \cite[Eq.~4]{tamur}, drawn independently for $c_2$
 and $c_3$ and once per spring family. Copies that violate admissibility are redrawn.
 The labels are the mean $\mu_\KE$ and standard deviation $\sigma_\KE$ over the copies.
 
 \paragraph{Optimization archives.}
 The inverse-design experiments (\cref{sec:ml}) log every simulation they run: 900 SLSQP
 optima with their costs, and 9 Bayesian-optimization runs of 2{,}606 evaluations each.
-The notebook \texttt{DEM\_All\_Models.ipynb} adds 15 designs from the team's earlier
+The notebook \texttt{DEM\_\allowbreak All\_\allowbreak Models.ipynb} adds 15 designs from the team's earlier
 surrogate-model campaigns, stored with full-precision coefficients. These archives are themselves datasets of good designs that random sampling almost never
 reaches.
 
@@ -296,23 +318,23 @@ change of algorithm. The checks run from cheapest to most expensive:
   \item the right-hand side of the equations of motion on 5000 random states that
         cover every branch (\texttt{rhs\_check.py});
   \item the KE ratio on 16 designs against MATLAB (\texttt{validate\_all.py});
-  \item the paper's SI tables and Fig.~4 numbers;
+  \item the numbers in \pSI{Tables~S1--S2} and \pfig{4};
   \item all of the above in a single pass/fail command (\texttt{check\_simulation.py}).
 \end{enumerate}
 
 \subsection{Reproduction experiments}
 
 \begin{itemize}\itemsep0pt
-  \item \textbf{Fig.~1c (noise sweep).} The paper's three optimized designs, 500
+  \item \textbf{Noise sweep}, \pfig{1c}. The paper's three optimized designs, 500
         perturbed copies per noise level, $\epsilon\in[0,5\%]$.
-  \item \textbf{Fig.~2b--c (impact conditions).} Slices of $\KE$ in impactor mass and
+  \item \textbf{Impact conditions}, \pfig{2b--c}. Slices of $\KE$ in impactor mass and
         velocity through the design point; mean absolute slopes.
-  \item \textbf{Fig.~3a--c (spatiotemporal fields).} Per-cell KE/IE, potential energy
+  \item \textbf{Spatiotemporal fields}, \pfig{3a--c}. Per-cell KE/IE, potential energy
         and tangent stiffness over time. Time is rescaled as $t/25$ and the colour
         limits follow the paper.
-  \item \textbf{Fig.~4 (impactor mass $1.01M$).} The three optimized designs rerun with
+  \item \textbf{Impactor mass $1.01M$}, \pfig{4}. The three optimized designs rerun with
         a 1\% heavier impactor.
-  \item \textbf{Fig.~1d (category robustness).} As in the paper: optimized designs
+  \item \textbf{Category robustness}, \pfig{1d}. As in the paper: optimized designs
         with nominal $\KE\in[0.01,0.03]$, approximately uniform over four equal-width
         bins, 100 Monte Carlo copies each at $\epsilon=5\%$; we report the median of
         $\mu_\KE$ and $P(\mu_\KE<0.03)$. The baselines come from the SLSQP runs of
@@ -336,8 +358,9 @@ re-scored at $10^{-12}$, and designs that end outside the admissible region are
 discarded. Each category gets 300 starts drawn uniformly from its admissible region.
 
 \paragraph{GP Bayesian optimization.}
-We re-run the GP pipeline that former team member Zonglin (Leo) Zhang built in the notebook
-\texttt{Spring\_GP\_Colab.ipynb}, on the fast simulator and with the same design choices:
+Our GP pipeline was first written as a notebook
+(\texttt{Spring\_\allowbreak GP\_\allowbreak Colab.ipynb}). We re-run it on the fast simulator with the same
+design choices:
 \begin{itemize}\itemsep0pt
   \item \emph{Encoding.} A ``squared-slack'' map sends $z\in[0,1]^d$ to an admissible
         design: $c_2=-120\,z_{1:k}$ and $c_3=\ell+(4000-\ell)\,z_{k+1:2k}^2$, with
@@ -359,8 +382,8 @@ We re-run the GP pipeline that former team member Zonglin (Leo) Zhang built in t
 A run costs 2{,}606 simulations, all at $10^{-12}$. We run 3 seeds per category.
 
 \paragraph{Extended surrogate campaigns.}
-Zhang's notebook \texttt{DEM\_All\_Models.ipynb} gathers the model families tried in the
-team's earlier multi-stage campaigns. These include GP variants, among them GPs that predict
+A second notebook, \texttt{DEM\_\allowbreak All\_\allowbreak Models.ipynb}, gathers the model families
+tried in our earlier multi-stage campaigns. These include GP variants, among them GPs that predict
 the peak KE in each of 48 time windows and a \emph{minimax} variant that minimizes a bound
 on the largest window peak. They also include a cubic radial-basis-function (RBF)
 surrogate whose proposals come from a covariance-adapting evolution strategy, MLP and CNN
@@ -405,8 +428,8 @@ fast solver runs 212 random heterogeneous designs per second.
 
 \begin{table}[H]
   \centering\small
-  \caption{Verification of the Python DEM. Paper values are from Tamur
-  \emph{et al.}~\cite{tamur} (SI Tables S1--S2 and Sec.~3).}
+  \caption{Verification of the Python DEM. Paper values are from
+  \pSI{Tables~S1--S2 and Sec.~3}.}
   \label{tab:validation}
   \begin{tabular}{@{}lll@{}}
     \toprule
@@ -424,7 +447,7 @@ fast solver runs 212 random heterogeneous designs per second.
   \end{tabular}
 \end{table}
 
-\subsection{Figure-by-figure replication}
+\subsection{Figure-by-figure replication}\label{sec:replication}
 
 \Cref{tab:replication} summarizes the replication. The spatiotemporal fields of
 \cref{fig:fig3} show the mechanism behind the paper's numbers. In the linear chain, the
@@ -432,55 +455,55 @@ pulse crosses the chain intact and reaches the last cell at $t=0.94$ (paper $\ap
 In the optimized nonlinear chains the energy is broken up, delayed and partly held in the
 negative-stiffness regions (row c). The peak at the last cell arrives later, at $3.10$,
 $2.34$ and $3.32$ (paper $\approx3.1$, $2.3$, $3.3$), and is smaller. With a 1\% heavier
-impactor (Appendix \cref{fig:fig4}) the KE ratios become $0.110$, $0.0265$ and $0.0077$,
-against the paper's 11\%, 2.6\% and 0.8\%. The heterogeneous peak moves to $t=5.95$
+impactor (\cref{fig:fig4} in \cref{app:figs}) the KE ratios become $0.110$, $0.0265$ and $0.0077$,
+against the paper's $0.11$, $0.026$ and $0.008$. The heterogeneous peak moves to $t=5.95$
 (paper $\simeq5.9$).
 
-\begin{table}[H]
+\begin{table}[tbp]
   \centering\small
-  \caption{Replication status by paper item.}
+  \caption{Replication status for each figure, table and section of Tamur \emph{et al.}~\cite{tamur}.}
   \label{tab:replication}
   \begin{tabular}{@{}p{3.6cm}p{4.4cm}p{4.6cm}l@{}}
     \toprule
-    Paper item & Paper & Ours & Status \\
+    Item & Paper & Ours & Status \\
     \midrule
-    SI Tables S1--S2 & 6 designs & 4 within 3\%; 2 explained by rounding & reproduced \\
-    Fig.~1c, $\epsilon=5\%$ mean $\KE$ & degradation $8\times$, $12\times$, $3\times$ & $7.5\times$, $13\times$, $3\times$ & reproduced \\
-    Fig.~1d median $\mu_\KE$ & 0.105 / 0.067 / 0.050 & 0.110 / 0.050 / 0.050 & 2 of 3 \\
-    Fig.~1d $P(\mu_\KE<0.03)$ & 0\% / 0\% / 9\% & 0\% / 9\% / 10\% & 2 of 3 \\
-    Fig.~2c ordering of slopes & homo $>$ hetero $>$ excl. & 1405 / 221 / 42 (mass) & reproduced \\
-    Fig.~3a--c peak times & 0.95 / 3.1 / 2.3 / 3.3 & 0.94 / 3.10 / 2.34 / 3.32 & reproduced \\
-    Fig.~4 KE ratios & 11\% / 2.6\% / 0.8\% & 0.110 / 0.0265 / 0.0077 & reproduced \\
-    Best optima (Sec.~2.1) & 0.0117 / 0.0056 / 0.0086 & 0.0096 / 0.0030 / 0.0055 (team best) & improved \\
-    Figs.~S3--S4 & pulse width, profiles & not attempted & -- \\
+    \pSI{Tables~S1--S2} & 6 designs & 4 within 3\%; 2 explained by rounding & reproduced \\
+    \pfig{1c}, mean $\KE$ at $\epsilon=5\%$ & degradation $8\times$, $12\times$, $3\times$ & $7.5\times$, $13\times$, $3\times$ & reproduced \\
+    \pfig{1d}, median $\mu_\KE$ & 0.105 / 0.067 / 0.050 & 0.110 / 0.050 / 0.050 & 2 of 3 \\
+    \pfig{1d}, $P(\mu_\KE<0.03)$ & 0\% / 0\% / 9\% & 0\% / 9\% / 10\% & 2 of 3 \\
+    \pfig{2c}, ordering of slopes & homo $>$ hetero $>$ excl. & 1405 / 221 / 42 (mass) & reproduced \\
+    \pfig{3a--c}, peak times & 0.95 / 3.1 / 2.3 / 3.3 & 0.94 / 3.10 / 2.34 / 3.32 & reproduced \\
+    \pfig{4}, KE ratios & 0.11 / 0.026 / 0.008 & 0.110 / 0.0265 / 0.0077 & reproduced \\
+    \cite[Sec.~2.1]{tamur}, best optima & 0.0117 / 0.0056 / 0.0086 & 0.0096 / 0.0030 / 0.0055 (team best) & improved \\
+    \pSI{Figs.~S3--S4} & pulse width, profiles & not attempted & -- \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
   \includegraphics[width=0.92\linewidth]{figures/fig3_reproduction_abc.png}
-  \caption{Reproduction of paper Fig.~3a--c for the linear chain and the paper's three
+  \caption{Reproduction of \pfig{3a--c} for the linear chain and the paper's three
   optimized designs: (a) KE normalized by the input energy, (b) potential energy,
   (c) tangent stiffness clipped to $[-0.1,0]$ (white = negative stiffness). Stars mark the peak KE at the last cell. Time is $t_\text{sim}/25$.}
   \label{fig:fig3}
 \end{figure}
 
-\subsection{Sensitivity and robustness of single designs}
+\subsection{Sensitivity and robustness of single designs}\label{sec:sensitivity}
 
 \paragraph{Impact conditions.}
 \Cref{fig:impact} slices $\KE$ around the design point for the paper's three optimized
-designs (paper Fig.~2b). The homogeneous bistable chain is extremely jagged. Its mean
+designs, as in \pfig{2b}. The homogeneous bistable chain is extremely jagged. Its mean
 $|\partial\KE/\partial(M/M_0)|$ is $1405$, against $221$ (heterogeneous) and $42$
 (excl.\ bistability). The corresponding values for $|\partial\KE/\partial(V/V_0)|$ are
-$56$, $9.3$ and $3.1$. This reproduces the ordering of the paper's Fig.~2c.
+$56$, $9.3$ and $3.1$. This reproduces the ordering of \pfig{2c}.
 
 \paragraph{Coefficient noise.}
-\Cref{fig:noise} repeats the paper's Fig.~1c with 500 perturbed samples per noise level.
+\Cref{fig:noise} repeats \pfig{1c} with 500 perturbed samples per noise level.
 At $\epsilon=5\%$ the mean $\KE$ is $0.087$, $0.074$ and $0.025$. Relative to the nominal
 values, and using the paper's unrounded homogeneous optimum ($0.0117$), these are
 degradations of $7.5\times$, $13\times$ and $3\times$; the paper reports $8\times$,
-$12\times$ and $3\times$. One-at-a-time sensitivity (Appendix \cref{fig:oat}) shows that
+$12\times$ and $3\times$. One-at-a-time sensitivity (\cref{fig:oat} in \cref{app:figs}) shows that
 the two families nearest the impactor (A, B) dominate the response.
 
 \begin{figure}[H]
@@ -488,21 +511,21 @@ the two families nearest the impactor (A, B) dominate the response.
   \begin{subfigure}[t]{0.55\linewidth}
     \includegraphics[width=\linewidth]{figures/impact_slices.pdf}
     \caption{KE ratio along slices in impactor mass and velocity through the design
-    point (dotted). Compare with paper Fig.~2b.}
+    point (dotted). Compare with \pfig{2b}.}
     \label{fig:impact}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.42\linewidth}
     \includegraphics[width=\linewidth]{figures/noise_sweep.pdf}
     \caption{Mean $\pm$ one standard deviation of $\KE$ under coefficient noise of level
-    $\epsilon$ (500 samples per level). Compare with paper Fig.~1c.}
+    $\epsilon$ (500 samples per level). Compare with \pfig{1c}.}
     \label{fig:noise}
   \end{subfigure}
   \caption{Sensitivity of the paper's three optimized designs.}
 \end{figure}
 
-\subsection{Category robustness with optimized baselines (Fig.~1d)}
+\subsection{Category robustness with optimized baselines}
 
-\textbf{With optimized baselines, our Fig.~1d matches the paper for the homogeneous and
+\textbf{With optimized baselines, the robustness ensemble of \pfig{1d} matches the paper for the homogeneous and
 bistability-free categories. Heterogeneous designs come out more robust than in the
 paper.} The 300 SLSQP starts per category gave 289, 284 and 282 admissible optima, of
 which 80, 161 and 142 have nominal $\KE\in[0.01,0.03]$. Taking up to 50 per bin gives
@@ -513,7 +536,7 @@ baselines.
 
 \begin{table}[H]
   \centering\small
-  \caption{Fig.~1d protocol ($\epsilon=5\%$, 100 copies, window $[0.01,0.03]$). The
+  \caption{Protocol of \pfig{1d} ($\epsilon=5\%$, 100 copies, window $[0.01,0.03]$). The
   bracket is a bootstrap 95\% interval of the median. Random baselines come from the
   dataset and use the same protocol.}
   \label{tab:fig1d}
@@ -549,11 +572,11 @@ baselines also vary by this much between Monte Carlo draws.
   \includegraphics[width=\linewidth]{figures/fig1d_optimized.pdf}
   \caption{Per-design mean KE ratio under 5\% noise for optimized (SLSQP) and random
   baselines with nominal $\KE\in[0.01,0.03]$. Bars are medians; dashed line, paper median;
-  dotted line, $0.03$. Compare with paper Fig.~1d.}
+  dotted line, $0.03$. Compare with \pfig{1d}.}
   \label{fig:fig1d}
 \end{figure}
 
-\subsection{Inverse design: Bayesian optimization vs.\ gradients}
+\subsection{Inverse design: Bayesian optimization vs.\ gradients}\label{sec:invres}
 
 \textbf{Bayesian optimization reaches the paper's optima with about 100 times fewer
 simulations than multi-start SLSQP, and then goes below them.} The best of three seeds is
@@ -605,7 +628,7 @@ two are slightly better than the paper's.
 \end{table}
 
 \paragraph{Multi-stage surrogate campaigns go further.}
-Every one of the 15 designs stored in Zhang's notebook reproduces
+Every one of the 15 designs stored in that notebook reproduces
 (\cref{tab:archive}). Our solver matches every stored value to within $9\times10^{-6}$
 relative, and the \texttt{scipy} port agrees with our solver to within $2\times10^{-6}$
 on the five best. The best heterogeneous design, from the exact-gradient minimax method,
@@ -617,7 +640,7 @@ bistability-free ones $0.0159$--$0.0175$ against $0.036$.
 
 \begin{table}[H]
   \centering\small
-  \caption{Designs stored in \texttt{DEM\_All\_Models.ipynb}, re-simulated with our solver.
+  \caption{Designs stored in \texttt{DEM\_\allowbreak All\_\allowbreak Models.ipynb}, re-simulated with our solver.
   $\mu_\KE$ is the mean over 500 copies at $\epsilon=5\%$. Campaign budgets differ and
   are mostly unrecorded, so this is not an equal-budget comparison.}
   \label{tab:archive}
@@ -656,7 +679,7 @@ On the $300\times300$ grid (90{,}000 simulations) the best cell has $\KE=0.00994
 polishing gives $0.0096070$ at $c_2=-97.638$, $c_3=2129.43$. Two of the three GP-BO seeds
 found this design ($0.0096074$, within $0.005\%$); SLSQP's best ($0.01065$) is a nearby
 local minimum (\cref{fig:landscape}). All four homogeneous campaigns in
-\texttt{DEM\_All\_Models.ipynb} also converged to it ($0.0096070$--$0.0096076$), a third,
+\texttt{DEM\_\allowbreak All\_\allowbreak Models.ipynb} also converged to it ($0.0096070$--$0.0096076$), a third,
 independent confirmation. Only 0.86\% of the grid has $\KE\le0.03$, and
 only 0.011\% is at or below the paper's $0.0117$. The good region is a thin, rough band
 just inside the admissibility edge $r=4.5$. The optimum has $r=4.477$, a bistable spring
@@ -689,12 +712,12 @@ extrapolate.
 \paragraph{Does the paper's main claim hold?}
 Partly, and its strongest form does. Every test we ran shows that heterogeneity in the
 nonlinear coefficients improves robustness over a homogeneous chain: the noise sweep,
-the impact-condition slopes and the optimized Fig.~1d ensemble ($0.110$ vs $0.050$,
+the impact-condition slopes and the optimized ensemble of \cref{tab:fig1d} ($0.110$ vs $0.050$,
 $p<10^{-31}$). The second claim is that \emph{excluding bistability} adds further
 robustness. It holds for the paper's three specific designs (\cref{fig:noise}: $0.025$
 vs $0.074$ at 5\%) and for the best designs of every method
 (\cref{tab:inverse,tab:archive}).
-It does not show up in our Fig.~1d ensemble, where the two heterogeneous categories tie
+It does not show up in our ensemble (\cref{tab:fig1d}), where the two heterogeneous categories tie
 ($0.050$ vs $0.050$). We do not know the cause. Plausible candidates are differences
 between SLSQP and \texttt{fmincon} (stopping rules, finite-difference steps), which
 change \emph{which} local minima are found, and the paper's unreported number of
@@ -745,7 +768,7 @@ quantile of $\KE$ under noise, not the nominal $\KE$.
 \begin{itemize}\itemsep0pt
   \item The model is one-dimensional with four families and a single design impact
         condition, and all data are simulated.
-  \item SLSQP is an analogue of \texttt{fmincon}, not a copy. Our Fig.~1d uses 80--161
+  \item SLSQP is an analogue of \texttt{fmincon}, not a copy. Our robustness ensemble uses 80--161
         baselines instead of 200, and the homogeneous bins hold only 15--26 designs.
   \item GP-BO was run with 3 seeds per category, and the best values were still
         improving at the end of the budget, so they are upper bounds on what it can
@@ -779,8 +802,8 @@ without running an optimizer for every new chain.
 
 We built a verified simulator for the impact chain of Tamur \emph{et al.} that matches
 the authors' MATLAB code to $6\times10^{-7}$ and runs about 600 times faster per design
-than a direct port. With it we reproduced the paper's single-design results (Figs.~1c,
-2, 3 and 4) and, with optimized baselines, its category-level robustness study for two of
+than a direct port. With it we reproduced the paper's single-design results
+(\cite[Figs.~1c, 2, 3 and 4]{tamur}) and, with optimized baselines, its category-level robustness study for two of
 three categories. The remaining discrepancies are either explained by the printed
 precision of the coefficients or left as open questions for the authors. Replacing
 finite-difference gradients with GP Bayesian optimization cut the cost of inverse design
@@ -792,10 +815,6 @@ claim holds: heterogeneous chains are far more robust than homogeneous ones. Nom
 performance, however, does not predict robustness. In the next quarter we will find which physical
 features make a chain robust across chain lengths and numbers of spring families, and
 turn them into design rules that can stand in for optimization.
-
-\paragraph{Acknowledgments.} We thank Zonglin (Leo) Zhang, a former member of our
-group, who built the Gaussian-process pipeline that \cref{sec:ml} re-runs and the
-multi-model campaigns whose designs appear in \cref{tab:archive}.
 
 %======================================================================
 \begin{thebibliography}{99}\small
@@ -986,7 +1005,7 @@ All commands run from the repository root. Outputs and logs are saved in the fol
 Printing to two decimals is not enough for designs near $r=4.5$
 (\cref{sec:discrepancies}). Full-precision values are in
 \texttt{experiments/results/inverse\_design.json} and, for the stored campaign designs,
-in \texttt{DEM\_All\_Models.ipynb}; below, three decimals for $c_2$ and
+in \texttt{DEM\_\allowbreak All\_\allowbreak Models.ipynb}; below, three decimals for $c_2$ and
 two for $c_3$, with $r=c_2^2/c_3$ per family.
 
 \begin{table}[H]
@@ -1008,12 +1027,12 @@ two for $c_3$, with $r=c_2^2/c_3$ per family.
   \end{tabular}}
 \end{table}
 
-\section{Additional figures}
+\section{Additional figures}\label{app:figs}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.9\linewidth]{figures/fig4_reproduction.png}
-  \caption{Reproduction of paper Fig.~4: the three optimized designs with a 1\% heavier
+  \includegraphics[width=0.9\linewidth]{figures/fig4_reproduction_body.png}
+  \caption{Reproduction of \pfig{4}: the three optimized designs with a 1\% heavier
   impactor.}
   \label{fig:fig4}
 \end{figure}
@@ -1028,13 +1047,6 @@ two for $c_3$, with $r=c_2^2/c_3$ per family.
   \label{fig:oat}
 \end{figure}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.6\linewidth]{figures/dataset_hist.pdf}
-  \caption{Distribution of the KE ratio over the \num{360000}-design dataset, by
-  category. Designs left of the dotted line outperform the linear chain.}
-  \label{fig:data}
-\end{figure}
 
 \section{AI usage statement}
 
