@@ -1,0 +1,11 @@
+cell 1 ok 5s (total 6s)
+cell 3 ok 0s (total 6s)
+cell 5 ok 3s (total 10s)
+cell 7 ok 0s (total 10s)
+cell 9 ok 0s (total 10s)
+cell 11 ok 0s (total 10s)
+cell 13 ok 54s (total 64s)
+cell 15 ok 12s (total 76s)
+cell 17 ok 54s (total 130s)
+cell 19 ok 2s (total 132s)
+ALL CELLS RAN

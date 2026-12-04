@@ -1,0 +1,21 @@
+method               category       notebook  fast_dem  rel diff  adm mu_KE 5%     sd   r per family
+first_gp             homogeneous    0.009608  0.009608  -1.3e-06    T   0.1113 0.0788   [4.477, 4.477, 4.477, 4.477]
+first_gp             heterogeneous  0.004483  0.004483  -1.2e-07    T   0.0425 0.0212   [3.027, 4.443, 3.145, 0.304]
+first_gp             nonbistable    0.007127  0.007127  -4.8e-06    T   0.0170 0.0077   [0.094, 3.025, 2.87, 0.022]
+advanced_gp          homogeneous    0.009607  0.009607  -2.8e-07    T   0.1119 0.0747   [4.477, 4.477, 4.477, 4.477]
+advanced_gp          heterogeneous  0.003887  0.003887  -3.2e-07    T   0.0424 0.0201   [3.028, 4.43, 2.981, 0.087]
+advanced_gp          nonbistable    0.006094  0.006094  -3.4e-07    T   0.0170 0.0093   [0.394, 3.068, 2.9, 0.034]
+gp_minimax           homogeneous    0.009607  0.009607   8.8e-06    T   0.1087 0.0676   [4.477, 4.477, 4.477, 4.477]
+gp_minimax           heterogeneous  0.003392  0.003392   1.9e-06    T   0.0388 0.0214   [3.043, 4.47, 2.838, 0.0]
+gp_minimax           nonbistable    0.005570  0.005570   6.4e-08    T   0.0174 0.0101   [0.695, 3.159, 2.925, 0.095]
+peak_gp              heterogeneous  0.003863  0.003863   9.1e-07    T   0.0438 0.0213   [3.028, 4.431, 2.985, 0.079]
+peak_gp              nonbistable    0.005742  0.005742   1.3e-07    T   0.0159 0.0079   [0.586, 3.09, 2.944, 0.016]
+later_scalar_gp      homogeneous    0.009607  0.009607   4.4e-08    T   0.1087 0.0701   [4.477, 4.477, 4.477, 4.477]
+rbf                  heterogeneous  0.003036  0.003036  -3.0e-07    T   0.0426 0.0224   [3.037, 4.462, 2.275, 0.0]
+rbf                  nonbistable    0.005477  0.005477   1.2e-07    T   0.0175 0.0097   [0.64, 3.153, 2.919, 1.075]
+sensitivity_minimax  heterogeneous  0.003006  0.003006   1.8e-07    T   0.0400 0.0287   [4.443, 4.229, 2.825, 0.0]
+
+reference: paper optimum / our GP-BO best (mu_KE 5%)
+  homogeneous   paper 0.0117   GP-BO 0.00961 (0.1101)   SLSQP 0.01065 (0.1133)
+  heterogeneous paper 0.0056   GP-BO 0.00435 (0.0593)   SLSQP 0.00555 (0.0511)
+  nonbistable   paper 0.0086   GP-BO 0.00669 (0.0363)   SLSQP 0.00749 (0.0159)
