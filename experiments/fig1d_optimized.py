@@ -204,7 +204,7 @@ def cmd_robust(a):
               f"{s['best_optimum']:8.5f} {s['paper_best']:7.4f} {s['median_mu_ke']:9.4f} "
               f"{s['paper_median_mu_ke']:6.3f} {s['p_mu_below']:6.1f}% {s['paper_p_mu_below']:5.0f}%")
         print(f"{'':12s} {s['note']}")
-    out = os.path.join(RES, "fig1d_optimized.json")
+    out = os.path.join(RES, a.out)
     json.dump(dict(eps=a.eps, k=a.k, lo=a.lo, hi=a.hi, seed=a.seed, opt_tol=OPT_TOL,
                    fd_step=FD_STEP, categories=summary), open(out, "w"), indent=1)
     print(f"saved -> {out}")
@@ -229,6 +229,7 @@ def main():
     r.add_argument("--k", type=int, default=100)
     r.add_argument("--eps", type=float, default=0.05)
     r.add_argument("--seed", type=int, default=1)
+    r.add_argument("--out", default="fig1d_optimized.json")
     a = ap.parse_args()
     {"optimize": cmd_optimize, "summary": cmd_summary, "robust": cmd_robust}[a.cmd](a)
 

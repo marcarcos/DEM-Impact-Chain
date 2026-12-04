@@ -75,7 +75,8 @@ optima ($0.0117$, $0.0056$, $0.0086$); multi-start SLSQP needs about 300{,}000--
 simulations to reach
 $0.0107$, $0.0055$ and $0.0075$. Multi-stage surrogate-model campaigns by our team reach
 $0.0030$ and $0.0055$ in the two heterogeneous categories, 46\% and 36\% below the
-paper. A dense grid confirms that $0.0096$ is the global homogeneous optimum.
+paper. In the homogeneous category, a dense grid search finds nothing below $0.0096$,
+the value that GP-BO also reaches.
 Heterogeneity clearly improves robustness over homogeneous designs, but the nominal KE
 ratio does not predict robustness: designs with similar KE ratios differ by a factor
 of two or more under 5\% coefficient noise. Next quarter we
@@ -130,13 +131,15 @@ linear chain. Lower is better. Three design categories are compared:
 bistable).
 
 \paragraph{The problem as a machine-learning problem.}
-Each evaluation of \cref{eq:ke} is an expensive black box: two long, stiff ODE
-integrations that map 8 inputs to 1 scalar. The landscape is rugged
+Each evaluation of \cref{eq:ke} is a black box: two long ODE integrations that map 8
+inputs to 1 scalar, with no gradient available. One evaluation is not expensive with our
+solver (about $0.01$\,s), but the landscape is rugged
 (\cref{sec:sensitivity,sec:invres}) and good designs are rare: fewer than $0.3\%$ of
-uniformly random admissible designs reach $\KE\le0.03$. Uncertainty is part of the
-objective, because the question is not only how low $\KE$ can go but how it holds up
-when the coefficients are perturbed. Sample-efficient, uncertainty-aware search is
-therefore a natural replacement for finite-difference gradients.
+uniformly random admissible designs reach $\KE\le0.03$. Uncertainty is also part of the
+objective. The question is not only how low $\KE$ can go but how it holds up when the
+coefficients are perturbed, and each robust evaluation averages about 100 perturbed
+simulations. Search that copes with roughness, rather than raw speed, is what a
+replacement for finite-difference gradients has to offer.
 
 \paragraph{Our problem} is twofold: (i) to reproduce, independently, the paper's
 evidence that heterogeneity in the nonlinear constitutive response improves robustness;
@@ -157,7 +160,7 @@ equal simulation budgets.
         of 900 gradient-based optima and 23{,}454 Bayesian-optimization evaluations.
   \item A head-to-head comparison of GP Bayesian optimization, multi-start SLSQP (our
         stand-in for \texttt{fmincon}) and random search, at equal simulation budgets
-        and against a brute-force ground truth for the homogeneous case.
+        and against a dense grid search for the homogeneous case.
 \end{enumerate}
 
 \subsection{Literature review and prior work}
@@ -196,10 +199,13 @@ $0.050$, and the fraction of designs still below $0.03$ was 0\%, 0\% and 9\%
 Surrogate and inverse models now map structure to properties for spinodoid and truss
 metamaterials~\cite{kumar,bastek}. These works target static properties such as
 stiffness tensors, learned from large datasets. Our objective is a transient dynamic
-response that depends sensitively on the design, with a budget of thousands rather than
-millions of simulations. That regime suits Bayesian optimization: a GP~\cite{rasmussen}
-models the objective with calibrated uncertainty, and an acquisition function such as
-expected improvement~\cite{jones,frazier} chooses where to simulate next. Trust-region
+response that depends sensitively on the design. Bayesian optimization suits such
+objectives: a GP~\cite{rasmussen} models the objective with calibrated uncertainty, and an
+acquisition function such as expected improvement~\cite{jones,frazier} chooses where to
+simulate next. Its sample efficiency matters most when evaluations become costly: under
+the original MATLAB code, for longer chains, and for robust objectives that average many
+perturbed copies per design. With our solver alone, brute-force sampling is affordable,
+and we use it as a reference (\cref{sec:invres}). Trust-region
 variants such as TuRBO~\cite{eriksson} make it work in higher dimensions by fitting
 local models around the best points.
 
@@ -336,7 +342,8 @@ change of algorithm. The checks run from cheapest to most expensive:
         a 1\% heavier impactor.
   \item \textbf{Category robustness}, \pfig{1d}. As in the paper: optimized designs
         with nominal $\KE\in[0.01,0.03]$, approximately uniform over four equal-width
-        bins, 100 Monte Carlo copies each at $\epsilon=5\%$; we report the median of
+        bins (\cref{sec:discussion} repeats it with the paper's two bins), 100 Monte
+        Carlo copies each at $\epsilon=5\%$; we report the median of
         $\mu_\KE$ and $P(\mu_\KE<0.03)$. The baselines come from the SLSQP runs of
         \cref{sec:ml}. For comparison we also run the protocol on \emph{random}
         designs from the dataset, which is what the checkpoint report did.
@@ -409,7 +416,7 @@ evaluation. We also report (ii) the robustness of each method's best design as $
 over 500 copies at $\epsilon=5\%$, and (iii) the accuracy of the GP. Accuracy is
 measured \emph{prospectively}, on predictions logged before each proposal was simulated,
 and globally, on 1000 random dataset designs. For the 2-variable homogeneous category we
-also compute ground truth: a $300\times300$ grid over the encoded square, with
+also run a brute-force reference: a $300\times300$ grid over the encoded square, with
 Nelder--Mead polishing of the 10 best cells.
 
 %======================================================================
@@ -674,13 +681,15 @@ $r=3$ ($3.03$--$3.16$) and family C just below it ($2.87$--$2.94$). Our own GP-B
 SLSQP heterogeneous optima instead put family A at the edge ($r=4.50$ and $4.48$) and
 family B near $r\approx3.6$--$3.7$, which suggests several distinct basins.
 
-\paragraph{Ground truth for the homogeneous case.}
+\paragraph{Grid search for the homogeneous case.}
 On the $300\times300$ grid (90{,}000 simulations) the best cell has $\KE=0.00994$, and
 polishing gives $0.0096070$ at $c_2=-97.638$, $c_3=2129.43$. Two of the three GP-BO seeds
 found this design ($0.0096074$, within $0.005\%$); SLSQP's best ($0.01065$) is a nearby
-local minimum (\cref{fig:landscape}). All four homogeneous campaigns in
-\texttt{DEM\_\allowbreak All\_\allowbreak Models.ipynb} also converged to it ($0.0096070$--$0.0096076$), a third,
-independent confirmation. Only 0.86\% of the grid has $\KE\le0.03$, and
+local minimum (\cref{fig:landscape}). A grid of this resolution cannot rule out a narrower,
+deeper basin between grid points, so $0.0096$ is the best homogeneous design found, not a
+proven global optimum. All four homogeneous campaigns in
+\texttt{DEM\_\allowbreak All\_\allowbreak Models.ipynb} also converged to it ($0.0096070$--$0.0096076$), so
+three independent methods agree on it. Only 0.86\% of the grid has $\KE\le0.03$, and
 only 0.011\% is at or below the paper's $0.0117$. The good region is a thin, rough band
 just inside the admissibility edge $r=4.5$. The optimum has $r=4.477$, a bistable spring
 almost as soft as admissibility allows.
@@ -690,7 +699,7 @@ almost as soft as admissibility allows.
   \includegraphics[width=\linewidth]{figures/homo_landscape.pdf}
   \caption{Homogeneous KE landscape on a $300\times300$ grid; white area below the solid
   curve is inadmissible. Curves mark the spring-type boundaries $r=c_2^2/c_3=3,4,4.5$.
-  The grid optimum and GP-BO's best coincide (star); the paper's printed optimum
+  The grid's best design and GP-BO's best coincide (star); the paper's printed optimum
   (triangle) evaluates to 0.0231 with two-decimal coefficients.}
   \label{fig:landscape}
 \end{figure}
@@ -718,11 +727,20 @@ robustness. It holds for the paper's three specific designs (\cref{fig:noise}: $
 vs $0.074$ at 5\%) and for the best designs of every method
 (\cref{tab:inverse,tab:archive}).
 It does not show up in our ensemble (\cref{tab:fig1d}), where the two heterogeneous categories tie
-($0.050$ vs $0.050$). We do not know the cause. Plausible candidates are differences
-between SLSQP and \texttt{fmincon} (stopping rules, finite-difference steps), which
-change \emph{which} local minima are found, and the paper's unreported number of
-restarts. Our heterogeneous set may simply contain fewer sharp, strongly bistable optima
-than the paper's.
+($0.050$ vs $0.050$). Binning is not the cause. With the paper's two bins
+($[0.01,0.02]$ and $[0.02,0.03]$, up to 100 designs each) the medians are $0.107$, $0.050$
+and $0.050$. With the bins forced equal at 36 designs each they are $0.108$, $0.049$ and
+$0.046$.
+
+The composition of the heterogeneous set is a better candidate. Of our 161
+heterogeneous optima, 93 contain no bistable spring at all. They are bistability-free designs
+in all but name, with median $\mu_\KE=0.044$. The 68 that do contain a bistable family
+are clearly less robust (median $0.060$, Mann--Whitney $p=3\times10^{-8}$), and
+robustness falls with every added bistable family: $0.056$ with one and $0.067$ with two,
+the paper's heterogeneous value. Differences between SLSQP and \texttt{fmincon}, such as
+finite-difference steps and stopping rules, change \emph{which} local minima are found.
+If the paper's heterogeneous optima used bistability more often than ours, that alone
+would reproduce its gap between the two categories.
 
 \paragraph{Explained discrepancies.}\label{sec:discrepancies}
 \begin{itemize}\itemsep0pt
@@ -742,11 +760,14 @@ than the paper's.
 \paragraph{Machine learning vs.\ gradient-based design.}
 For finding low KE, Bayesian optimization is clearly better here. It needs about 100 times
 fewer simulations, beats the paper's optima in all three categories (best of three seeds), and on the one
-problem where we know the answer it finds the global optimum in 2 of 3 seeds. Finite
+problem we searched exhaustively it finds the grid's best design in 2 of 3 seeds. Finite
 differences struggle because the objective is rough at small scales: each gradient
 costs $d+1$ simulations and is noisy, and SLSQP often stops in a nearby shallow minimum.
 The GP smooths over this roughness with its noise term and spends its budget where the
-model is both promising and uncertain. The multi-stage campaigns in \cref{tab:archive} push
+model is both promising and uncertain. In wall-clock time the saving is modest with our
+solver: even SLSQP's 433{,}804 simulations take about half an hour on two cores at the
+212 simulations per second we measured. It becomes decisive when each evaluation is a
+robust average over about 100 perturbed copies, or when the simulator is slower. The multi-stage campaigns in \cref{tab:archive} push
 further still. Their best heterogeneous design comes from a gradient method with
 \emph{exact} forward-sensitivity gradients. This suggests that the weakness of the
 original approach lies in finite-difference gradients on a rough objective, not in
@@ -786,7 +807,8 @@ quantile of $\KE$ under noise, not the nominal $\KE$.
 Quarter 1 answered \emph{how low} the KE ratio can go and \emph{whether} heterogeneity
 helps. It did not answer \emph{why} some designs are robust, and every result so far is
 for one chain of 20 masses and 4 spring families. Our results point to where to look:
-the nominal KE ratio does not predict robustness, the best designs cluster at
+the nominal KE ratio does not predict robustness, heterogeneous optima lose
+robustness with every bistable family they contain, the best designs cluster at
 spring-type boundaries ($r\approx3$ and $r\to4.5$) in specific families, and the dynamics
 show energy held in negative-stiffness regions (\cref{fig:fig3}). A GP on raw
 coefficients also failed to generalize across the 8-dimensional design space. In
@@ -808,7 +830,7 @@ three categories. The remaining discrepancies are either explained by the printe
 precision of the coefficients or left as open questions for the authors. Replacing
 finite-difference gradients with GP Bayesian optimization cut the cost of inverse design
 by about two orders of magnitude and found designs below the paper's optima in every
-category, including the global optimum of the homogeneous problem. Multi-stage surrogate
+category, including the best homogeneous design that a dense grid search finds. Multi-stage surrogate
 campaigns by our team reached $0.0030$ and $0.0055$ in the two heterogeneous
 categories. The heterogeneity
 claim holds: heterogeneous chains are far more robust than homogeneous ones. Nominal
@@ -988,9 +1010,11 @@ All commands run from the repository root. Outputs and logs are saved in the fol
     \texttt{experiments/run\_fig1d\_optimized.sh 300} & 900 SLSQP optima; \cref{tab:fig1d} \\
     \texttt{python fast/good.py -{}-data fast/dataset.npz} & random-baseline column of \cref{tab:fig1d} \\
     \texttt{python experiments/fig1d\_stats.py} & bootstrap intervals, Mann--Whitney tests \\
+    \texttt{python experiments/fig1d\_optimized.py robust -{}-bins 2 ...} & two-bin check (\cref{sec:discussion}) \\
+    \texttt{python experiments/fig1d\_bistability\_split.py} & bistable-family split (\cref{sec:discussion}) \\
     \texttt{experiments/run\_gp\_bo.sh} & 9 GP-BO runs \\
     \texttt{python experiments/compare\_inverse\_design.py} & \cref{fig:curves,tab:inverse}, surrogate accuracy \\
-    \texttt{python experiments/homo\_grid.py -{}-n 300} & homogeneous ground truth \\
+    \texttt{python experiments/homo\_grid.py -{}-n 300} & homogeneous grid search \\
     \texttt{python experiments/verify\_all\_models\_archive.py} & \cref{tab:archive} \\
     \texttt{python experiments/verify\_all\_models\_scipy.py} & \texttt{scipy} cross-check \\
     \texttt{python experiments/report\_figures.py} & \cref{fig:fig1d,fig:landscape} \\
