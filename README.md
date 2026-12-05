@@ -199,3 +199,17 @@ The core reproduction environment does not install PyTorch or a notebook server.
 ### Automated checks
 
 The [Q1 reproducibility workflow](.github/workflows/q1-reproducibility.yml) installs the environment on clean Windows/Linux runners, checks the driver, validates against the MATLAB fixtures, regenerates archive-based plots, and tests a small fresh dataset. The archive-reproduction job runs the entire archive-based workflow on Linux, checks key regenerated report quantities against the committed archive, and smoke-tests reduced fresh SLSQP, GP-BO and grid-search jobs in the isolated full workspace. These checks do not run the complete 900-start and nine-seed campaigns. Locally, after `python run.py all`, run `python tests/verify_archive.py` to check report quantities with documented tolerances. The checks are specific to the submitted report configuration; exploratory changes to the configuration may deliberately produce different results.
+
+### Supplementary CPU performance benchmark
+
+The [CPU scaling graph](fast/benchmark_results/cpu_scaling.png), [timings](fast/benchmark_results/numba_timings.csv), [SciPy comparison](fast/benchmark_results/scipy_comparison.csv), [hardware metadata](fast/benchmark_results/hardware.json), and [summary](fast/benchmark_results/summary.txt) preserve Ahmad Ageel's separate CPU benchmark from the backup-optimization branch.
+
+On the recorded eight-logical-CPU Windows machine, the benchmark measured up to 453.7 designs/s (batch 256, eight threads), 3.19× thread scaling at batch 256, and a 900.9× end-to-end throughput speedup over serial SciPy for three shared designs. JIT compilation was excluded; Numba batches simulations and caches the linear reference, whereas SciPy recomputes it. These are machine- and workload-specific measurements, not a replacement for the final report's separate timing experiment.
+
+To run the supplementary benchmark from the repository root without overwriting the saved results:
+
+```bash
+python fast/benchmark_dem.py --threads 1 2 4 8 --sizes 64 256 1024 --repeats 3 --scipy-samples 3 --out build/cpu-benchmark
+```
+
+Unavailable thread counts are skipped. The original environment is recorded in the hardware metadata; the repository's current pinned environment may produce different timings. This optional benchmark is not part of the report's required reproduction pipeline.
