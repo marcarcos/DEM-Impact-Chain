@@ -209,7 +209,7 @@ def stage2(ev, X, y, d, rng, regions, rounds, batch=7):
                 if len(props) >= batch - 1:
                     break
                 if np.linalg.norm(Xs - pool[j], axis=1).min() > 1e-9 and \
-                        min(np.linalg.norm(p - pool[j]) for p in props) > 0.02 * rad:
+                        (not props or min(np.linalg.norm(p - pool[j]) for p in props) > 0.02 * rad):
                     props.append(pool[j])
             props = props[:batch - 1]
             while len(props) < batch:

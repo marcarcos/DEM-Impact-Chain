@@ -90,10 +90,12 @@ def main():
     ap.add_argument("--fft-of", choices=["ke", "velocity"], default="ke",
                     help="field transformed in row d (paper caption: ke; velocity shows the linear dispersion)")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--no-fft", action="store_true", help="render only rows a-c for the Q1 report")
+    ap.add_argument("--no-title", action="store_true", help="omit the figure-level title for the revised Q1 report")
     a = ap.parse_args()
     tmax = a.tmax if a.tmax is not None else (4.0 if a.mass == 1.0 else 6.0)
     out = a.out or ("fig3.png" if a.mass == 1.0 else "fig4.png")
-    with_fft = a.mass == 1.0          # the paper shows row d in Fig. 3 only
+    with_fft = a.mass == 1.0 and not a.no_fft  # preserve default; report uses rows a-c
 
     m_imp, v_imp = 0.01 * 10 * a.mass, 0.25
     nrows = 4 if with_fft else 3
@@ -154,8 +156,9 @@ def main():
     for row, (lab, name) in enumerate(rows):
         fig.colorbar(ims[row], ax=axes[row, :], label=name, shrink=0.9, pad=0.01)
         axes[row, 0].text(-0.3, 1.02, lab, transform=axes[row, 0].transAxes, fontsize=14, fontweight="bold")
-    fig.suptitle(("Fig. 3" if a.mass == 1.0 else f"Fig. 4 (impactor mass {a.mass} M)")
-                 + " reproduction: Tamur et al.; time t = t_sim / 25", fontsize=12)
+    if not a.no_title:
+        fig.suptitle(("Fig. 3" if a.mass == 1.0 else f"Fig. 4 (impactor mass {a.mass} M)")
+                     + " reproduction: Tamur et al.; time t = t_sim / 25", fontsize=12)
     fig.savefig(out, dpi=200)
     print(f"saved {out}")
 

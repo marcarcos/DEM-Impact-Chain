@@ -1,0 +1,27 @@
+{
+  "dataset_rows": 360000,
+  "dataset_seed": 0,
+  "slsqp_starts": 300,
+  "slsqp_seed0": 0,
+  "gp_seeds": [
+    2026,
+    2027,
+    2028
+  ],
+  "grid_size": 300,
+  "workers": 2,
+  "numba_threads": 2,
+  "blas_threads": 1,
+  "gp_n_init": 256,
+  "gp_rounds1": 40,
+  "gp_regions": 6,
+  "gp_rounds2": 35,
+  "slsqp_maxiter": 200,
+  "robust_lo": 0.01,
+  "robust_hi": 0.03,
+  "robust_bins": 4,
+  "robust_per_category": 200,
+  "robust_copies": 100,
+  "robust_eps": 0.05,
+  "robust_seed": 1
+}
