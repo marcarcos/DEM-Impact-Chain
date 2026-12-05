@@ -1,0 +1,13 @@
+
+hetero: n=161, median mu_KE 0.0500
+  0 bistable families: n= 93  median mu_KE 0.0436  median nominal 0.0214  P(mu<0.03) 13%
+  1 bistable families: n= 44  median mu_KE 0.0563  median nominal 0.0198  P(mu<0.03) 2%
+  2 bistable families: n= 22  median mu_KE 0.0674  median nominal 0.0200  P(mu<0.03) 0%
+  3 bistable families: n=  2  median mu_KE 0.0944  median nominal 0.0188  P(mu<0.03) 0%
+  any bistable family: n=68  median mu_KE 0.0597  P(mu<0.03) 1%
+  none vs any bistable: Mann-Whitney p = 3e-08
+  share of designs with a bistable family: {'A': 0.25, 'B': 0.19, 'C': 0.14, 'D': 0.0}
+
+hetero_excl: n=142, median mu_KE 0.0514
+  0 bistable families: n=142  median mu_KE 0.0514  median nominal 0.0224  P(mu<0.03) 11%
+  share of designs with a bistable family: {'A': 0.0, 'B': 0.0, 'C': 0.0, 'D': 0.0}

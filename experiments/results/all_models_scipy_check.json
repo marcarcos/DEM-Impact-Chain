@@ -1,0 +1,37 @@
+[
+ {
+  "method": "first_gp",
+  "category": "homogeneous",
+  "scipy": 0.009607650371172819,
+  "fast": 0.00960763185748783,
+  "notebook": 0.009607644401963659
+ },
+ {
+  "method": "sensitivity_minimax",
+  "category": "heterogeneous",
+  "scipy": 0.0030058908467691593,
+  "fast": 0.003005890840809857,
+  "notebook": 0.0030058903122121027
+ },
+ {
+  "method": "rbf",
+  "category": "heterogeneous",
+  "scipy": 0.0030364346566422334,
+  "fast": 0.0030364351919273773,
+  "notebook": 0.003036436107006585
+ },
+ {
+  "method": "rbf",
+  "category": "nonbistable",
+  "scipy": 0.005477228687164001,
+  "fast": 0.005477230572684929,
+  "notebook": 0.005477229921573931
+ },
+ {
+  "method": "gp_minimax",
+  "category": "nonbistable",
+  "scipy": 0.0055700864380387,
+  "fast": 0.005570084680209239,
+  "notebook": 0.005570084326157635
+ }
+]
