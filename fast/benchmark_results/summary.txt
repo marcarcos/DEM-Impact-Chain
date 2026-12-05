@@ -1,0 +1,14 @@
+DEM CPU BENCHMARK
+Inputs: dataset.npz (seed 2026; 1024 designs)
+Note: JIT compilation is excluded. NumPy/Numba versions and hardware in hardware.json.
+SciPy's original routine solves a linear reference per design; Numba caches that reference.
+Numba is batched/multithreaded; SciPy is serial. Speed ratios are end-to-end, not kernel-only.
+
+Batch 64: 1-thread 143.1/s; best 8-thread 451.8/s (3.16x CPU scaling)
+Batch 256: 1-thread 142.0/s; best 8-thread 453.7/s (3.19x CPU scaling)
+Batch 1024: 1-thread 147.1/s; best 8-thread 326.5/s (2.22x CPU scaling)
+
+SciPy: 3 serial designs, 17.817 s total (0.168/s)
+Numba: same 3 designs, 1 thread, 0.019778 s median
+End-to-end throughput speedup on same designs: 900.9x
+Maximum relative KE-ratio difference vs SciPy: 8.91e-07
